@@ -1,0 +1,46 @@
+name: 🔐 Auth App — Playwright Tests
+
+on:
+  push:
+    paths:
+      - 'apps/01-auth-app/**'
+      - '.github/workflows/test-auth-app.yml'
+  pull_request:
+    paths:
+      - 'apps/01-auth-app/**'
+
+jobs:
+  test:
+    name: Run Playwright Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/01-auth-app
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: apps/01-auth-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Run Playwright tests
+        run: npx playwright test
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        if: always()  # Upload report even when tests fail — that's when you need it most!
+        with:
+          name: auth-app-playwright-report
+          path: apps/01-auth-app/playwright-report/
+          retention-days: 30
